@@ -18,6 +18,7 @@ const INTEGRATIONS = [
   'lutron',
   'appletv',
   'scli',
+  'envisalink',
   // Tools (manifest "category": "tool"): the dashboard lists them under Tools
   'samsungtv',
   'lgtv',

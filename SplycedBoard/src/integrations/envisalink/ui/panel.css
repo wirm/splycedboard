@@ -1,0 +1,17 @@
+/* Envisalink (Universal) panel */
+
+.evl-muted { color: var(--faint); font-size: 12px; font-weight: 400; }
+
+.evl-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.evl-state { min-width: 0; }
+.evl-big { font-family: var(--font-display); font-size: 30px; line-height: 1.1; }
+.evl-big.ready { color: var(--green-text); }
+.evl-big.notready { color: var(--yellow-text); }
+.evl-big.armed { color: var(--red-text); }
+.evl-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.evl-buttons { display: flex; gap: 10px; }
+.evl-buttons .btn { min-width: 96px; }
+
+.evl-zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.evl-zone { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 12px; background: var(--control); color: var(--muted); border: 1px solid var(--border-soft); }
+.evl-zone.open { background: color-mix(in srgb, var(--yellow) 22%, transparent); color: var(--yellow-text); font-weight: 600; }

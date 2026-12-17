@@ -1,0 +1,61 @@
+<div class="panel-header">
+  <div>
+    <div class="panel-title">Envisalink (Universal)</div>
+    <div class="panel-subtitle">Arm/disarm &amp; status via the Envisalink web panel · runs alongside Alarm.com</div>
+  </div>
+  <div class="status-badge">
+    <div class="status-dot" id="evlDot"></div>
+    <span id="evlStatusText">Not set up</span>
+  </div>
+</div>
+
+<div class="card evl-panel">
+  <div class="evl-state">
+    <div class="evl-big" id="evlBig">—</div>
+    <div class="evl-sub" id="evlSub"></div>
+  </div>
+  <div class="evl-buttons">
+    <button class="btn btn-secondary" id="evlArm" onclick="Evl.arm()">Arm</button>
+    <button class="btn btn-primary" id="evlDisarm" onclick="Evl.disarm()">Disarm</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Zones <span class="evl-muted" id="evlZoneNote">(the Envisalink board's own zones)</span></div>
+  <div id="evlZones" class="evl-zones"></div>
+</div>
+
+<div class="card">
+  <div class="card-title">Setup</div>
+  <div class="form-group">
+    <label for="evlHost">Envisalink address</label>
+    <input type="text" id="evlHost" placeholder="192.168.0.39" inputmode="decimal" autocomplete="off">
+    <div class="note">The IP of the Envisalink. Give it a DHCP reservation or a static address so it doesn't move.</div>
+  </div>
+  <div class="form-group">
+    <label for="evlUser">Web username</label>
+    <input type="text" id="evlUser" placeholder="user" autocomplete="off">
+  </div>
+  <div class="form-group">
+    <label for="evlPass">Web password</label>
+    <input type="password" id="evlPass" autocomplete="new-password">
+    <div class="note" id="evlPassNote"></div>
+  </div>
+  <div class="form-group">
+    <label for="evlPoll">Poll interval (ms)</label>
+    <input type="number" id="evlPoll" min="500" max="60000" placeholder="2000">
+  </div>
+  <button class="btn btn-primary" onclick="Evl.saveSettings()">Save and reconnect</button>
+  <div class="alert" id="evlAlert" style="margin-top:14px;margin-bottom:0"></div>
+</div>
+
+<div class="card">
+  <div class="card-title">How this works</div>
+  <div class="note">
+    In Universal mode the Envisalink has no local protocol port — only this web page. SplycedBoard reads it
+    for the panel's <strong>ready / not-ready / armed</strong> status and presses the page's own <strong>Arm</strong>
+    and <strong>Disarm</strong> buttons. Because that arm input is a momentary keyswitch that toggles, a command
+    is only sent when its button is actually on the page. Alarm.com keeps running on the panel's communicator,
+    untouched — the two use separate hardware.
+  </div>
+</div>

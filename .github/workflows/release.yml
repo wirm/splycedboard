@@ -58,9 +58,12 @@ jobs:
             echo
             echo 'Or download **SplycedBoard.zip** below and unzip it. Then, in Terminal, type `bash` and a space, drag `install` from the folder into the window, and press Return. Double-clicking `install` does not work: it is not signed with an Apple Developer ID, so macOS will not open a downloaded copy.'
           } > "$RUNNER_TEMP/notes.md"
-          # A tag like v2.1.0-beta.1 is a pre-release, which the "latest" download link skips.
-          prerelease=()
-          case "$GITHUB_REF_NAME" in *-*) prerelease=(--prerelease) ;; esac
+          # Mark a stable release "Latest" explicitly. Without --latest, gh leaves it to GitHub's
+          # automatic pick, which orders versions as strings: "2.9.3" sorts above "2.10.0", so a
+          # minor bump never becomes "latest" and Pro Hosts (which read /releases/latest) miss it.
+          # A tag like v2.1.0-beta.1 is a pre-release, which can't be "latest".
+          flags=(--latest)
+          case "$GITHUB_REF_NAME" in *-*) flags=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" dist/SplycedBoard.tar.gz dist/SplycedBoard.zip \
             --title "SplycedBoard $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
-            "${prerelease[@]}"
+            "${flags[@]}"

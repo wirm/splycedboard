@@ -141,12 +141,16 @@ class EnvisalinkIntegration {
       return this.web;
     };
 
-    // What Savant's profile polls: the panel's status, armed/ready, and the board zones.
+    // What Savant's profile polls. `arming` is the exact value Savant's security UI wants for
+    // CurrentPartitionArmingStatus, and `partition` lets the profile name it per partition
+    // (there's one here), so the profile just reads two fields — no logic in the XML.
     router.get('/status', handle(() => ({
       link: this.state.link === true,
       status: this.state.status,
       armed: Boolean(this.state.armed),
       ready: Boolean(this.state.ready),
+      arming: this.state.armed ? 'ArmedAway' : 'Disarmed',
+      partition: 1,
       zones: this.state.zones,
     })));
 

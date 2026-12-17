@@ -3,6 +3,7 @@
   "name": "Envisalink (Universal)",
   "icon": "🛡️",
   "description": "Arm/disarm and ready status from a DSC/Honeywell panel through an Envisalink in Universal mode, by reading its local web page. For panels whose integration port is taken by Alarm.com — the two run at once on separate hardware.",
+  "profile": "eyezon_envisalink (universal) splyced.xml",
   "defaultEnabled": false,
   "endpoints": [
     {

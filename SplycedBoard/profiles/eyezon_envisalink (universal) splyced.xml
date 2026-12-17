@@ -6,7 +6,7 @@
     alias="EVL-4, EVL-4MAX, UNO4"
     device_class="Security_system"
     minimum_component_engine_version="9.1"
-    rpm_xml_version="1.0">
+    rpm_xml_version="1.1">
     <notes>
         A DSC/Honeywell alarm through an Envisalink in Universal mode, by way of SplycedBoard.
 
@@ -27,6 +27,9 @@
         unless they're wired to the Envisalink's own boards.
 
         ====================== Change Log ======================
+        Version 1.1  Declare the partition as a security entity so it appears in Blueprint's
+                     Security data table and the Savant app's security UI; publish the full
+                     per-partition state set (status, arming, ready/armed/disarmed flags).
         Version 1.0  Initial release. Arm/disarm and arming status over HTTP through SplycedBoard.
     </notes>
     <control_interfaces preferred="ip">
@@ -46,9 +49,7 @@
         </internal>
     </media_interfaces>
     <state_variable_list>
-        <dynamic_state_variable name="CurrentPartitionArmingStatus" owning_logical_component="Security_system" state_center_binding="CurrentPartitionArmingStatus" state_center_type="string">Disarmed</dynamic_state_variable>
-        <state_variable name="FeedbackArming" owning_logical_component="Security_system" state_center_binding="FeedbackArming" state_center_type="string">Disarmed</state_variable>
-        <state_variable name="FeedbackPartition" owning_logical_component="Security_system" state_center_binding="FeedbackPartition" state_center_type="string">1</state_variable>
+        <state_variable name="Partition1Label" owning_logical_component="Security_system" state_center_type="string" state_center_binding="CurrentPartitionLabel_1">Partition 1</state_variable>
     </state_variable_list>
     <logical_component logical_component_name="Security_system">
         <implementation>
@@ -56,26 +57,36 @@
         </implementation>
 
         <status_messages>
-            <!-- SplycedBoard answers StatusRequest with the panel's state as JSON:
-                 {"link":true,"status":"ARMED","armed":true,"ready":false,"arming":"ArmedAway","partition":1,…}.
-                 arming is already the value Savant's security UI wants; partition names it per
-                 partition (there's one). Sets CurrentPartitionArmingStatus_1. -->
-            <status_message name="ArmingStatus">
-                <root_object name="none" matches_required="all" format="json">
-                    <values path="/none/arming" matches_required="at_least_one">
-                        <update state="FeedbackArming" type="string"></update>
+            <!-- SplycedBoard answers StatusRequest with the panel's state as JSON, already shaped
+                 for Savant's security UI:
+                 {"partitionStatus":"Ready","arming":"Disarmed","isReady":true,"isNotReady":false,
+                  "isArmed":false,"isDisarmed":true,"isAlarm":false,…}.
+                 There's one partition, so each field maps straight onto that partition's state
+                 (…_1) — no wildcards, no logic in the XML. The values use Savant's own vocabulary. -->
+            <status_message name="PartitionStatus">
+                <root_object name="none" matches_required="at_least_one" format="json">
+                    <values path="/none/partitionStatus" matches_required="at_least_one">
+                        <update state="CurrentPartitionStatus_1" type="string"></update>
                     </values>
-                    <values path="/none/partition" matches_required="at_least_one">
-                        <update state="FeedbackPartition" type="string"></update>
+                    <values path="/none/arming" matches_required="at_least_one">
+                        <update state="CurrentPartitionArmingStatus_1" type="string"></update>
+                    </values>
+                    <values path="/none/isReady" matches_required="at_least_one">
+                        <update state="IsPartitionReady_1" type="boolean"></update>
+                    </values>
+                    <values path="/none/isNotReady" matches_required="at_least_one">
+                        <update state="IsPartitionNotReady_1" type="boolean"></update>
+                    </values>
+                    <values path="/none/isArmed" matches_required="at_least_one">
+                        <update state="IsPartitionArmed_1" type="boolean"></update>
+                    </values>
+                    <values path="/none/isDisarmed" matches_required="at_least_one">
+                        <update state="IsPartitionDisarmed_1" type="boolean"></update>
+                    </values>
+                    <values path="/none/isAlarm" matches_required="at_least_one">
+                        <update state="IsPartitionAlarmActive_1" type="boolean"></update>
                     </values>
                 </root_object>
-                <run_elements>
-                    <actions>
-                        <action name="ApplyArming">
-                            <update_state_variable name="CurrentPartitionArmingStatus_*" update_type="set" update_source="state_variable" wildcard_source="state_variable" wildcard_format="%@" wildcard_source_name="FeedbackPartition">FeedbackArming</update_state_variable>
-                        </action>
-                    </actions>
-                </run_elements>
             </status_message>
         </status_messages>
 
@@ -147,13 +158,28 @@
                     <command response_required="no">
                         <command_string type="character" http_request_type="GET">api/hub/profile-report</command_string>
                         <parameter_list>
-                            <parameter parameter_data_type="character"><![CDATA[?integration=envisalink&version=1.0]]></parameter>
+                            <parameter parameter_data_type="character"><![CDATA[?integration=envisalink&version=1.1]]></parameter>
                         </parameter_list>
                     </command>
                 </command_interface>
                 <execute_on_schedule period_ms="0"></execute_on_schedule>
                 <execute_on_schedule period_ms="60000"></execute_on_schedule>
             </action>
+
+            <!-- Registers the one partition as a security entity. This is what makes the component
+                 selectable in Blueprint's Security data table and shown in the Savant app's security
+                 UI. The data table reads CurrentPartitionStatus_1 and labels it CurrentPartitionLabel_1
+                 (both published by the PartitionStatus message / state list above). -->
+            <entity name="Partition" address_components="1">
+                <security_partition_group_representation screen_unique_identifier_format="%d">
+                    <status_valueSource name="CurrentPartitionStatus">
+                        <unique_identifier name="PartitionNumber" address_component="1" format="%d"></unique_identifier>
+                    </status_valueSource>
+                    <label_valueSource name="CurrentPartitionLabel">
+                        <unique_identifier name="PartitionNumber" address_component="1" format="%d"></unique_identifier>
+                    </label_valueSource>
+                </security_partition_group_representation>
+            </entity>
         </resource_component_actions>
     </logical_component>
 </component>

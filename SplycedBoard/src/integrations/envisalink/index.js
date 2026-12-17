@@ -141,18 +141,29 @@ class EnvisalinkIntegration {
       return this.web;
     };
 
-    // What Savant's profile polls. `arming` is the exact value Savant's security UI wants for
-    // CurrentPartitionArmingStatus, and `partition` lets the profile name it per partition
-    // (there's one here), so the profile just reads two fields — no logic in the XML.
-    router.get('/status', handle(() => ({
-      link: this.state.link === true,
-      status: this.state.status,
-      armed: Boolean(this.state.armed),
-      ready: Boolean(this.state.ready),
-      arming: this.state.armed ? 'ArmedAway' : 'Disarmed',
-      partition: 1,
-      zones: this.state.zones,
-    })));
+    // What Savant's profile polls. These fields are pre-shaped for Savant's security UI: there's
+    // one partition, so each maps straight onto that partition's state (…_1) with no logic in the
+    // XML. Values use Savant's own vocabulary (CurrentPartitionStatus "Away"/"Ready"/"Not Ready",
+    // CurrentPartitionArmingStatus "ArmedAway"/"Disarmed"). The keyswitch only arms away-style.
+    router.get('/status', handle(() => {
+      const armed = Boolean(this.state.armed);
+      const ready = Boolean(this.state.ready);
+      return {
+        link: this.state.link === true,
+        status: this.state.status,
+        armed,
+        ready,
+        arming: armed ? 'ArmedAway' : 'Disarmed',             // CurrentPartitionArmingStatus_1
+        partitionStatus: armed ? 'Away' : ready ? 'Ready' : 'Not Ready', // CurrentPartitionStatus_1
+        isArmed: armed,                                        // IsPartitionArmed_1
+        isDisarmed: !armed,                                    // IsPartitionDisarmed_1
+        isReady: !armed && ready,                              // IsPartitionReady_1
+        isNotReady: !armed && !ready,                          // IsPartitionNotReady_1
+        isAlarm: false,                                        // IsPartitionAlarmActive_1 (not tracked yet)
+        partition: 1,
+        zones: this.state.zones,
+      };
+    }));
 
     // Savant arms/disarms here. A command only fires if that button is on the page, so the
     // keyswitch can't be toggled the wrong way; then we re-read at once so status catches up.

@@ -6,7 +6,7 @@
     "SplycedBoard"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test --test-force-exit --test-timeout=120000 test/*.test.js",
     "package": "tools/package.sh",
     "check-package": "node tools/check-package.js"
   },
